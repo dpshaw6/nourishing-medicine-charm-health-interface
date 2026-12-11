@@ -129,7 +129,17 @@ const IngredientRows = ({ totalMass, patientName, conditionName, numDays, onClea
             {loadError && <p className="error" role="alert">{loadError} <button type="button" className="btn btn--small" onClick={fetchIngredients}>Retry</button></p>}
 
             <div className="field-row">
-                <label className="field field--wide">
+                <label className="field field--half">
+                    <span>Formula Name</span>
+                    <input
+                        type="text"
+                        value={formulaName}
+                        onChange={(e) => setFormulaName(e.target.value)}
+                        placeholder="Untitled Formula"
+                        autoComplete="off"
+                    />
+                </label>
+                <label className="field field--half">
                     <span>Dosage Instructions</span>
                     <input
                         type="text"

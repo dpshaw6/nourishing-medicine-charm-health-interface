@@ -120,6 +120,7 @@ h2 {
 }
 .field--narrow { flex: 1 1 160px; max-width: 220px; }
 .field--wide { flex: 1 1 100%; max-width: 480px; }
+.field--half { flex: 1 1 240px; }
 .field > span {
   font-size: 0.8rem;
   text-transform: uppercase;
