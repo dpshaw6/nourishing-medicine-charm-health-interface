@@ -1,0 +1,16 @@
+{
+  "name": "herbal-calculator-server",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API and static host for the Nourishing Medicine herbal formula calculator",
+  "main": "server.js",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server.js",
+    "import-atlas": "node import-atlas.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

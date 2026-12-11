@@ -1,53 +1,91 @@
 # Herbal Medicine Formula Calculator
 
-## Overview
-This project is a web application designed for managing and calculating herbal medicine formulas. It allows practitioners to create custom formulas by selecting ingredients and specifying their relative amounts, which are then automatically scaled to meet a desired total mass. The application also calculates the cost for each formula based on the ingredients used.
+A web app for building custom herbal formulas for the Nourishing Medicine
+Clinic. Pick ingredients and their relative amounts, and it scales them to the
+total mass you need, works out provider and patient cost, and copies a
+ready-to-paste formula (patient, date, condition, dosage, duration, amounts and
+percentages) to the clipboard.
+
+Live at **https://herbs.nourishingmedicine.com**, behind Cloudflare Access.
+
+The original version (Create React App frontend, Express API, MongoDB Atlas)
+is preserved on the `legacy-atlas-mongodb` branch.
 
 ## Features
-- Create and manage custom herbal medicine formulas
-- Automatically scale ingredient amounts to meet a specified total mass
-- Calculate the cost of each formula based on individual ingredient costs
-- Add, edit, and delete ingredients from the formula
-- Override default markup values for individual ingredients
 
-## Getting Started
-To use this application, follow these steps:
+- Scale ingredient ratios to a total mass (mass per day x number of days),
+  or enter absolute grams directly
+- Provider and patient cost per ingredient and in total, with a default 3x
+  markup that can be overridden per ingredient
+- Add and edit ingredients and their cost per gram
+- Copy Formula: puts the finished formula on the clipboard as tab-separated
+  text, ready to paste into a chart
 
-1. Clone the repository:
-   ```
-   git clone [repository URL]
-   ```
+## Privacy
 
-2. Navigate to the project directory:
-   ```
-   cd [project directory]
-   ```
+Patient names and conditions are typed into the page and copied to the
+clipboard. They are **never sent to or stored on the server**. The only data
+the server stores is the ingredient list (name and cost per gram) and a list
+of condition names.
 
-3. Install dependencies:
-   ```
-   npm install
-   ```
+## How it is built
 
-4. Start the application:
-   ```
-   npm start
-   ```
+```
+web/      React 19 + Vite frontend (styled to match nourishingmedicine.com)
+server/   Express 5 API + static host, SQLite via Node's built-in node:sqlite
+Dockerfile, docker-compose.yml
+```
 
-The application should now be running on your local server.
+One container, `herbal-calculator`, listens on port 3001. Its data lives in a
+SQLite file at `/data/herbal-calculator.db` in the `herbal-db` volume (named
+`nourishingmedicine-herbal-calculator_herbal-db` by Compose).
 
-## Planned and Requested Improvements
-- **List Conditions for each formula and date created**: Automatically copy date and conditions to clipboard (with formula data).
-- **Formula Names**: Enable user naming of formulas.
-- **Delete Ingredients**: Create page dedicated to display/add/edit/delete ingredients.
-- **Database Integration**: Implementing a backend database to store and retrieve formulas, ingredients, and patient data.
-- **User Authentication**: Adding user authentication to ensure data privacy and security.
-- **Reporting Features**: Developing reporting capabilities to track formula usage, popular ingredients, and cost analysis.
-- **Formula History**: Maintaining a history of created formulas for easy access and modification.
-- **Ingredient Database**: Expanding the ingredient database with more comprehensive information, including potential allergens and contraindications.
-- **User Feedback Integration**: Incorporating a system to gather and implement user feedback for continuous improvement.
+### API
 
-## Contributing
-Contributions to this project are welcome. Please fork the repository and submit a pull request with your proposed changes.
+| Method | Path | Body |
+|---|---|---|
+| GET | /api/ingredients | |
+| POST | /api/ingredients | `{ "name": "...", "costPerGram": 0.22 }` |
+| PUT | /api/ingredients/:id | same as POST |
+| DELETE | /api/ingredients/:id | |
+| GET, POST, PUT, DELETE | /api/conditions[/:id] | `{ "name": "..." }` |
+| GET | /healthz | |
 
-## Notes
-Much of my recent work is in private repositories or internal systems. This project represents a public example of applied, production-oriented software supporting real users.
+Writes must be `Content-Type: application/json`. There is no login in the app
+itself: access control is Cloudflare Access, and the host port is bound to
+127.0.0.1 only. Do not expose the port any other way.
+
+## Running it
+
+On FernHill-Server:
+
+```
+cd ~/sites/nourishingmedicine-herbal-calculator
+docker compose up -d --build
+curl -s http://127.0.0.1:8095/healthz     # ok
+```
+
+For local development (Node 24+):
+
+```
+cd server && npm install && DB_PATH=./dev.db node server.js     # API on :3001
+cd web && npm install && npm run dev                            # app on :5173, proxies /api
+```
+
+## Importing from MongoDB Atlas (one time, done 2026-12-11)
+
+`server/import-atlas.js` loads a JSON export of the Atlas `Ingredients` and
+`Conditions` collections. It skips rows it has already imported (matched on the
+original Atlas `_id`), so running it twice is harmless.
+
+```
+docker cp atlas-export.json herbal-calculator:/tmp/atlas-export.json
+docker exec herbal-calculator node import-atlas.js /tmp/atlas-export.json
+```
+
+## Ideas for later
+
+- Save formulas (with or without patient names) and keep a formula history
+- A page to manage the ingredient list, including deleting ingredients
+- Reports: formula usage, popular ingredients, cost analysis
+- Allergen and contraindication notes per ingredient

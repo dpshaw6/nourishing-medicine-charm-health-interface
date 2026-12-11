@@ -1,0 +1,24 @@
+# Herbal formula calculator for Nourishing Medicine.
+# Public at https://herbs.nourishingmedicine.com through the Cloudflare Tunnel
+# (route: http://herbal-calculator:3001), behind Cloudflare Access.
+# The app has no login of its own, so the host port must stay on 127.0.0.1.
+services:
+  herbal-calculator:
+    build: .
+    image: herbal-calculator:latest
+    container_name: herbal-calculator
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8095:3001"
+    volumes:
+      - herbal-db:/data
+    networks:
+      - web
+
+volumes:
+  herbal-db:
+
+networks:
+  web:
+    name: web
+    external: true
