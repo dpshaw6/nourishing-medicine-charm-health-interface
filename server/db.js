@@ -22,6 +22,24 @@ db.exec(`
     updated_at     TEXT    NOT NULL DEFAULT (datetime('now'))
   );
 
+  -- Saved formulas. These DO hold patient info (Elie uses first name and last
+  -- initial). Daniel decided 2026-12-14 that the normal weekly Drive backup
+  -- (unencrypted) is acceptable for this.
+  CREATE TABLE IF NOT EXISTS formulas (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    patient_name  TEXT    NOT NULL DEFAULT '',
+    condition     TEXT    NOT NULL DEFAULT '',
+    formula_name  TEXT    NOT NULL DEFAULT '',
+    dosage        TEXT    NOT NULL DEFAULT '',
+    mass_per_day  REAL    NOT NULL,
+    num_days      REAL    NOT NULL,
+    amount_type   TEXT    NOT NULL CHECK (amount_type IN ('relative', 'absolute')),
+    rows_json     TEXT    NOT NULL,           -- [{ingredientId, ingredientName, relativeAmount, inputAbsoluteAmount, markup, overrideMarkup}]
+    created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
+    updated_at    TEXT    NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS formulas_updated ON formulas (updated_at DESC);
+
   CREATE TABLE IF NOT EXISTS conditions (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     name        TEXT    NOT NULL,

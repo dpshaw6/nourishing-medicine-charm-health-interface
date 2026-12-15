@@ -17,7 +17,8 @@ const IngredientRow = ({
     overrideMarkup,
     markup,
     onMarkupChange,
-    onEditIngredient
+    onEditIngredient,
+    savedName
 }) => {
     const isRelativeDisabled = amountType === 'absolute';
     const ingredient = ingredients.find(ing => ing._id === ingredientId);
@@ -42,6 +43,9 @@ const IngredientRow = ({
                         {ingredientId ? 'Edit' : 'Add New'}
                     </button>
                 </div>
+                {ingredientId && !ingredient && ingredients.length > 0 && (
+                    <div className="warn">No longer in the ingredient list{savedName ? `: ${savedName}` : ''}. Choose a replacement.</div>
+                )}
             </td>
             <td className="cell-amount">
                 <input

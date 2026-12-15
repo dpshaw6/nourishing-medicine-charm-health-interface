@@ -19,4 +19,9 @@ export const api = {
   listIngredients: () => request('GET', '/api/ingredients'),
   addIngredient: (ing) => request('POST', '/api/ingredients', ing),
   updateIngredient: (id, ing) => request('PUT', `/api/ingredients/${encodeURIComponent(id)}`, ing),
+  listFormulas: (q = '') => request('GET', `/api/formulas?q=${encodeURIComponent(q)}`),
+  getFormula: (id) => request('GET', `/api/formulas/${encodeURIComponent(id)}`),
+  addFormula: (f) => request('POST', '/api/formulas', f),
+  updateFormula: (id, f) => request('PUT', `/api/formulas/${encodeURIComponent(id)}`, f),
+  deleteFormula: (id) => request('DELETE', `/api/formulas/${encodeURIComponent(id)}`),
 };

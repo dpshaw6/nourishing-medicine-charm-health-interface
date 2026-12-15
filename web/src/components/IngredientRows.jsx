@@ -1,42 +1,21 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import IngredientRow from './IngredientRow.jsx';
 import IngredientPopup from './IngredientPopup.jsx';
 import { api } from '../api.js';
+import { DEFAULT_DOSAGE, newRow } from '../formula.js';
 
-const DEFAULT_DOSAGE = '3 scoops twice a day';
-const DEFAULT_MARKUP = 3.0;
-
-const newRow = () => ({
-    id: `row-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    ingredientId: '',
-    relativeAmount: 0,
-    inputAbsoluteAmount: 0,
-    markup: DEFAULT_MARKUP,
-    overrideMarkup: false,
-});
-
-const IngredientRows = ({ totalMass, patientName, conditionName, numDays, onClearAll }) => {
-    const [rowsData, setRowsData] = useState([]);
-    const [ingredients, setIngredients] = useState([]);
-    const [loadError, setLoadError] = useState('');
-    const [amountType, setAmountType] = useState('relative');
+// The formula itself (rows, amount type, name, dosage) and the ingredient list
+// live in App, so a saved formula can be loaded into them.
+const IngredientRows = ({
+    totalMass, patientName, conditionName, numDays, onClearAll,
+    rowsData, setRowsData, amountType, setAmountType,
+    formulaName, setFormulaName, dosage, setDosage,
+    ingredients, fetchIngredients, loadError, extraActions,
+}) => {
     const [isPopupOpen, setIsPopupOpen] = useState(false);
     const [currentIngredient, setCurrentIngredient] = useState(null);
     const [popupRowId, setPopupRowId] = useState(null);
-    const [formulaName, setFormulaName] = useState('');
-    const [dosage, setDosage] = useState(DEFAULT_DOSAGE);
     const [copyStatus, setCopyStatus] = useState('');
-
-    const fetchIngredients = useCallback(async () => {
-        try {
-            setIngredients(await api.listIngredients());
-            setLoadError('');
-        } catch (error) {
-            setLoadError(`Could not load ingredients: ${error.message}`);
-        }
-    }, []);
-
-    useEffect(() => { fetchIngredients(); }, [fetchIngredients]);
 
     const totalRelativeAmount = rowsData.reduce((total, row) => total + row.relativeAmount, 0);
 
@@ -86,9 +65,6 @@ const IngredientRows = ({ totalMass, patientName, conditionName, numDays, onClea
     const closePopup = useCallback(() => setIsPopupOpen(false), []);
 
     const handleClear = () => {
-        setRowsData([]);
-        setFormulaName('');
-        setDosage(DEFAULT_DOSAGE);
         setCopyStatus('');
         if (onClearAll) onClearAll();
     };
@@ -199,6 +175,7 @@ const IngredientRows = ({ totalMass, patientName, conditionName, numDays, onClea
                                 markup={row.markup}
                                 onMarkupChange={updateRowData}
                                 onEditIngredient={onEditIngredient}
+                                savedName={row.ingredientName}
                             />
                         ))}
                     </tbody>
@@ -218,6 +195,7 @@ const IngredientRows = ({ totalMass, patientName, conditionName, numDays, onClea
 
             <div className="actions">
                 <button type="button" className="btn btn--primary btn--large" onClick={copyFormulaToClipboard}>Copy Formula</button>
+                {extraActions}
                 <button type="button" className="btn btn--danger btn--large" onClick={handleClear}>Clear</button>
             </div>
             <p className="copy-status" aria-live="polite">{copyStatus}</p>

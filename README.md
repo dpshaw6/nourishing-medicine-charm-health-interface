@@ -20,13 +20,20 @@ is preserved on the `legacy-atlas-mongodb` branch.
 - Add and edit ingredients and their cost per gram
 - Copy Formula: puts the finished formula on the clipboard as tab-separated
   text, ready to paste into a chart
+- Save formulas and open them again later (Saved Formulas, top right), with
+  search by patient, formula name or condition. Save Changes updates the open
+  formula; Save as New keeps the original. Reopened formulas are costed at
+  current ingredient prices.
 
 ## Privacy
 
-Patient names and conditions are typed into the page and copied to the
-clipboard. They are **never sent to or stored on the server**. The only data
-the server stores is the ingredient list (name and cost per gram) and a list
-of condition names.
+Saved formulas are stored on the server with the patient name (Elie uses
+first name and last initial), condition and herbs. A formula that is not saved
+stays in the browser only. The site is behind Cloudflare Access.
+
+Backups: the database is in the server's weekly Google Drive backup, which is
+not encrypted. Daniel decided on 2026-12-14 that this is acceptable. It is also
+copied hourly to fernhill-ai for failover.
 
 ## How it is built
 
@@ -48,6 +55,9 @@ SQLite file at `/data/herbal-calculator.db` in the `herbal-db` volume (named
 | POST | /api/ingredients | `{ "name": "...", "costPerGram": 0.22 }` |
 | PUT | /api/ingredients/:id | same as POST |
 | DELETE | /api/ingredients/:id | |
+| GET | /api/formulas?q=search | (list, newest first) |
+| GET, PUT, DELETE | /api/formulas/:id | PUT: same as POST |
+| POST | /api/formulas | `{ patientName, condition, formulaName, dosage, massPerDay, numDays, amountType, rows: [...] }` |
 | GET, POST, PUT, DELETE | /api/conditions[/:id] | `{ "name": "..." }` |
 | GET | /healthz | |
 
@@ -85,7 +95,6 @@ docker exec herbal-calculator node import-atlas.js /tmp/atlas-export.json
 
 ## Ideas for later
 
-- Save formulas (with or without patient names) and keep a formula history
 - A page to manage the ingredient list, including deleting ingredients
 - Reports: formula usage, popular ingredients, cost analysis
 - Allergen and contraindication notes per ingredient

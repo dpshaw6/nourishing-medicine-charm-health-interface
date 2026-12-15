@@ -303,3 +303,46 @@ input[type='radio'] {
   .actions, .copy-status, .btn, .privacy-note { display: none !important; }
   .card { border: 0; padding: 0; }
 }
+
+/* ---- saved formulas ---------------------------------------------------- */
+.site-header__saved { margin-left: auto; }
+.editing-banner {
+  background: var(--teal-wash);
+  border: 1px solid var(--teal-light);
+  border-left: 4px solid var(--teal);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: 0 0 20px;
+  color: var(--text-strong);
+}
+.link-button {
+  font: inherit;
+  color: var(--teal-dark);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.save-status { text-align: center; color: var(--teal-dark); margin: 10px 0 0; }
+.save-status.error { color: var(--danger-dark); }
+.popup--wide { max-width: 760px; max-height: calc(100vh - 32px); }
+.saved-list { overflow: auto; min-height: 80px; border: 1px solid var(--border); border-radius: 4px; }
+.saved-list .empty { text-align: center; margin: 0; }
+.saved-table { width: 100%; border-collapse: collapse; }
+.saved-table th {
+  position: sticky; top: 0;
+  background: var(--teal); color: #fff;
+  font-weight: normal; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;
+  text-align: left; padding: 8px 10px;
+}
+.saved-table td { padding: 8px 10px; border-top: 1px solid var(--border); vertical-align: middle; }
+.saved-table tr.is-current td { background: var(--teal-wash); }
+.muted { color: #9a9a9a; font-style: italic; }
+.nowrap { white-space: nowrap; }
+.cell-name .warn { display: block; margin-top: 4px; white-space: normal; }
+
+@media (max-width: 640px) {
+  .site-header__saved { margin: 0 auto; }
+  .saved-table th:nth-child(3), .saved-table td:nth-child(3) { display: none; }
+}
